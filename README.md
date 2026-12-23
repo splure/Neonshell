@@ -2,6 +2,9 @@
 
 A small Windows shell written in Rust.
 
+Download the zip from [Releases](https://github.com/splure/Neonshell/releases), unpack it and open
+`neonshell-window.exe`. Or build it yourself:
+
     cargo build --release --workspace
     target\release\neonshell-window    # in its own window
     target\release\neonshell           # inside an existing terminal
@@ -32,4 +35,4 @@ piping or redirecting `source`.
 - "Show in Discord" can include the folder's name. The command you are running is never sent.
 - The themes, sizes and spacing are all in `window/src/theme.rs`.
 
-JetBrains Mono is bundled under the SIL Open Font License (`window/assets/OFL.txt`).
+Neonshell is under the MIT License (`LICENSE`). JetBrains Mono is bundled under the SIL Open Font License (`window/assets/OFL.txt`).
