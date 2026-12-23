@@ -2,6 +2,7 @@ mod builtins;
 mod editor;
 mod parser;
 mod shell;
+mod suggest;
 
 use std::error::Error;
 use std::io::{IsTerminal, Read, Write};
@@ -13,6 +14,7 @@ use rustyline::{CompletionType, Config, Editor, EventHandler, KeyCode, KeyEvent,
 
 use editor::LineHelper;
 use shell::{INTERRUPTED, Shell};
+use suggest::Suggester;
 
 fn main() {
     match start() {
@@ -47,6 +49,9 @@ fn start() -> Result<i32, Box<dyn Error>> {
     Ok(shell.exit.unwrap_or(shell.status))
 }
 
+/// The status after a command that does not exist.
+const NOT_FOUND: i32 = 127;
+
 fn interactive(shell: &mut Shell) -> Result<(), Box<dyn Error>> {
     let config = Config::builder()
         .history_ignore_space(true)
@@ -56,9 +61,11 @@ fn interactive(shell: &mut Shell) -> Result<(), Box<dyn Error>> {
     let mut editor = Editor::<LineHelper, DefaultHistory>::with_config(config)?;
     let tab = KeyEvent(KeyCode::Tab, Modifiers::NONE);
     editor.bind_sequence(tab, EventHandler::Conditional(Box::new(editor::AcceptHint)));
-    editor.set_helper(Some(LineHelper::default()));
 
     let home = shell.home();
+    let suggestions = home.as_ref().map(|home| home.join(".neonshell_suggestions"));
+    let suggester = suggestions.map(Suggester::load).unwrap_or_default();
+    editor.set_helper(Some(LineHelper::new(suggester)));
     let history_file = home.as_ref().map(|home| home.join(".neonshell_history"));
     if let Some(path) = &history_file
         && path.exists()
@@ -95,6 +102,12 @@ fn interactive(shell: &mut Shell) -> Result<(), Box<dyn Error>> {
                 INTERRUPTED.store(false, Ordering::Relaxed);
                 set_title(&line);
                 shell.run(&line);
+                // A mistyped name is not worth suggesting. The helper still has the old folder.
+                let mistyped = shell.status == NOT_FOUND
+                    || (shell.status != 0 && line.trim_start().starts_with("cd "));
+                if !mistyped && let Some(helper) = editor.helper_mut() {
+                    helper.suggester.remember(&line);
+                }
             }
             Err(ReadlineError::Interrupted) => shell.status = 130,
             Err(ReadlineError::Eof) => break,

@@ -1,4 +1,4 @@
-//! Line-editing behavior: completion, history hints, multi-line input and the prompt.
+//! Line-editing behavior: completion, multi-line input and the prompt.
 
 use std::borrow::Cow;
 use std::collections::BTreeSet;
@@ -6,7 +6,6 @@ use std::path::Path;
 
 use rustyline::completion::{Completer, FilenameCompleter, Pair};
 use rustyline::highlight::Highlighter;
-use rustyline::hint::HistoryHinter;
 use rustyline::validate::{ValidationContext, ValidationResult, Validator};
 use rustyline::{
     Cmd, ConditionalEventHandler, Context, Event, EventContext, Helper, Hinter, RepeatCount, Result,
@@ -15,20 +14,26 @@ use rustyline::{
 use crate::builtins;
 use crate::parser::{self, Aliases, ParseError};
 use crate::shell::Shell;
+use crate::suggest::Suggester;
 
 #[derive(Default, Helper, Hinter)]
 pub struct LineHelper {
     files: FilenameCompleter,
     #[rustyline(Hinter)]
-    hinter: HistoryHinter,
+    pub suggester: Suggester,
     path: String,
     programs: BTreeSet<String>,
     aliases: Vec<String>,
 }
 
 impl LineHelper {
-    /// Picks up alias changes, and rescans programs only when PATH has changed.
+    pub fn new(suggester: Suggester) -> Self {
+        Self { suggester, ..Self::default() }
+    }
+
+    /// Picks up folder and alias changes, and rescans programs only when PATH has changed.
     pub fn refresh(&mut self, shell: &Shell) {
+        self.suggester.set_folder(&shell.cwd);
         self.aliases = shell.aliases.keys().cloned().collect();
         let path = shell.var("PATH").unwrap_or_default();
         if path == self.path {

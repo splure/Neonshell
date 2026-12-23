@@ -18,6 +18,8 @@ Type `help` for the built-in commands and syntax.
 - Variables are written `$NAME` or `${NAME}`; their values are never split on spaces.
 - Programs in the current directory need `.\name`.
 - `~/.neonshellrc` runs at startup, a good place for `alias` and `export` lines.
+- The gray suggestion comes from the folder you are in: commands you typed there before, then names in
+  it. They are kept in `~/.neonshell_suggestions`.
 - Tab accepts the gray suggestion. Without one it completes the word, and pressing it again tries the next match.
 - History is saved in `~/.neonshell_history`. Start a line with a space to keep it out.
 
