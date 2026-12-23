@@ -9,7 +9,7 @@ use std::sync::atomic::Ordering;
 
 use rustyline::error::ReadlineError;
 use rustyline::history::DefaultHistory;
-use rustyline::{CompletionType, Config, Editor};
+use rustyline::{CompletionType, Config, Editor, EventHandler, KeyCode, KeyEvent, Modifiers};
 
 use editor::LineHelper;
 use shell::{INTERRUPTED, Shell};
@@ -51,9 +51,11 @@ fn interactive(shell: &mut Shell) -> Result<(), Box<dyn Error>> {
     let config = Config::builder()
         .history_ignore_space(true)
         .max_history_size(10_000)?
-        .completion_type(CompletionType::List)
+        .completion_type(CompletionType::Circular)
         .build();
     let mut editor = Editor::<LineHelper, DefaultHistory>::with_config(config)?;
+    let tab = KeyEvent(KeyCode::Tab, Modifiers::NONE);
+    editor.bind_sequence(tab, EventHandler::Conditional(Box::new(editor::AcceptHint)));
     editor.set_helper(Some(LineHelper::default()));
 
     let home = shell.home();

@@ -1274,7 +1274,7 @@ dependencies = [
 
 [[package]]
 name = "neonshell"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anstyle-query",
  "ctrlc",
@@ -1284,7 +1284,7 @@ dependencies = [
 
 [[package]]
 name = "neonshell-window"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "alacritty_terminal",
  "eframe",

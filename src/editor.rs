@@ -8,7 +8,9 @@ use rustyline::completion::{Completer, FilenameCompleter, Pair};
 use rustyline::highlight::Highlighter;
 use rustyline::hint::HistoryHinter;
 use rustyline::validate::{ValidationContext, ValidationResult, Validator};
-use rustyline::{Context, Helper, Hinter, Result};
+use rustyline::{
+    Cmd, ConditionalEventHandler, Context, Event, EventContext, Helper, Hinter, RepeatCount, Result,
+};
 
 use crate::builtins;
 use crate::parser::{self, Aliases, ParseError};
@@ -43,6 +45,15 @@ impl LineHelper {
             })
             .collect();
         self.path = path;
+    }
+}
+
+/// Tab takes the gray suggestion when there is one; otherwise it completes the word as usual.
+pub struct AcceptHint;
+
+impl ConditionalEventHandler for AcceptHint {
+    fn handle(&self, _: &Event, _: RepeatCount, _: bool, ctx: &EventContext) -> Option<Cmd> {
+        ctx.has_hint().then_some(Cmd::CompleteHint)
     }
 }
 
