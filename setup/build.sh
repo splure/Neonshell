@@ -12,6 +12,6 @@ cargo build --release --locked --target-dir "$target" -p neonshell -p neonshell-
 NEONSHELL_FILES="$target/release" cargo build --release --locked --target-dir "$target" -p neonshell-setup
 rm -rf dist
 mkdir -p dist/Neonshell
-cp "$target/release/neonshell.exe" "$target/release/neonshell-window.exe" LICENSE README.md dist/Neonshell/
+cp "$target/release/neonshell.exe" "$target/release/neonshell-window.exe" "$target/release/ncmd.exe" LICENSE README.md dist/Neonshell/
 cp window/assets/OFL.txt dist/Neonshell/JetBrainsMono-OFL.txt
 cp "$target/release/neonshell-setup.exe" dist/

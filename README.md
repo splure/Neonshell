@@ -4,7 +4,7 @@ A small Windows shell written in Rust.
 
 Download `neonshell-setup.exe` from [Releases](https://github.com/splure/Neonshell/releases). It installs
 to `C:\Program Files\Neonshell`, adds `neonshell` to PATH and the app to the Start menu; uninstall it
-from Windows' settings. The zip is the same without installing. Or build it yourself:
+from Windows' settings. Typing `ncmd` in the Start menu, Win+R or a terminal opens it in `C:\`. The zip is the same without installing. Or build it yourself:
 
     cargo build --release --workspace
     target\release\neonshell-window    # in its own window

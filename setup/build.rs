@@ -13,7 +13,7 @@ fn main() {
     println!("cargo:rerun-if-changed=../window/assets/icon.ico");
     println!("cargo:rerun-if-env-changed=NEONSHELL_FILES");
     let out = env::var("OUT_DIR").unwrap();
-    for name in ["neonshell.exe", "neonshell-window.exe"] {
+    for name in ["neonshell.exe", "neonshell-window.exe", "ncmd.exe"] {
         let target = Path::new(&out).join(name);
         if let Ok(dir) = env::var("NEONSHELL_FILES") {
             let source = Path::new(&dir).join(name);

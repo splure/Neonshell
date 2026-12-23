@@ -12,9 +12,13 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const WINDOW_EXE: &str = "neonshell-window.exe";
 pub const UNINSTALL_EXE: &str = "neonshell-uninstall.exe";
 
-const FILES: [(&str, &[u8]); 4] = [
+/// Opens the window in C:\; also found by name in the Start menu's search.
+const NCMD_EXE: &str = "ncmd.exe";
+
+const FILES: [(&str, &[u8]); 5] = [
     ("neonshell.exe", include_bytes!(concat!(env!("OUT_DIR"), "/neonshell.exe"))),
     (WINDOW_EXE, include_bytes!(concat!(env!("OUT_DIR"), "/neonshell-window.exe"))),
+    (NCMD_EXE, include_bytes!(concat!(env!("OUT_DIR"), "/ncmd.exe"))),
     ("LICENSE", include_bytes!("../../LICENSE")),
     ("JetBrainsMono-OFL.txt", include_bytes!("../../window/assets/OFL.txt")),
 ];
@@ -51,8 +55,10 @@ impl Places {
         self.entry.0.open_subkey(&self.entry.1).ok()?.get_value("DisplayVersion").ok()
     }
 
-    fn shortcut(&self) -> PathBuf {
-        self.start_menu.join(format!("{APP}.lnk"))
+    /// Each Start menu shortcut and the program it opens.
+    fn shortcuts(&self) -> [(PathBuf, &'static str); 2] {
+        [(APP, WINDOW_EXE), ("ncmd", NCMD_EXE)]
+            .map(|(name, exe)| (self.start_menu.join(format!("{name}.lnk")), exe))
     }
 
     pub fn install(&self, make_shortcut: impl Fn(&Path, &Path) -> io::Result<()>) -> io::Result<()> {
@@ -65,7 +71,9 @@ impl Places {
             fs::write(self.dir.join(name), bytes)?;
         }
         fs::copy(std::env::current_exe()?, self.dir.join(UNINSTALL_EXE))?;
-        make_shortcut(&self.shortcut(), &self.dir.join(WINDOW_EXE))?;
+        for (shortcut, exe) in self.shortcuts() {
+            make_shortcut(&shortcut, &self.dir.join(exe))?;
+        }
         self.edit_path(with_entry)?;
         self.register()
     }
@@ -75,7 +83,9 @@ impl Places {
     pub fn uninstall(&self, remove_self: impl Fn(&Path) -> io::Result<()>) -> io::Result<()> {
         self.check_not_running()?;
         self.edit_path(without_entry)?;
-        ignore_missing(fs::remove_file(self.shortcut()))?;
+        for (shortcut, _) in self.shortcuts() {
+            ignore_missing(fs::remove_file(shortcut))?;
+        }
         for (name, _) in FILES {
             ignore_missing(fs::remove_file(self.dir.join(name)))?;
         }
@@ -212,7 +222,9 @@ mod tests {
         for name in ["neonshell.exe", UNINSTALL_EXE, "mine.txt"] {
             fs::write(places.dir.join(name), "x").unwrap();
         }
-        fs::write(places.shortcut(), "x").unwrap();
+        for (shortcut, _) in places.shortcuts() {
+            fs::write(shortcut, "x").unwrap();
+        }
         places.edit_path(with_entry).unwrap();
         places.register().unwrap();
         assert_eq!(read(), (format!("{original};{}", places.dir.display()), REG_EXPAND_SZ));
@@ -231,7 +243,7 @@ mod tests {
         places.uninstall(|path| fs::remove_file(path)).unwrap();
         assert_eq!(read(), (original.into(), REG_EXPAND_SZ));
         assert_eq!(places.installed_version(), None);
-        assert!(!places.shortcut().exists());
+        assert!(places.shortcuts().iter().all(|(shortcut, _)| !shortcut.exists()));
         let left: Vec<_> = fs::read_dir(&places.dir).unwrap().map(|e| e.unwrap().file_name()).collect();
         assert_eq!(left, ["mine.txt"]);
 
