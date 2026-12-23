@@ -14,10 +14,9 @@ use alacritty_terminal::grid::{Dimensions, Scroll};
 use alacritty_terminal::selection::{Selection, SelectionType};
 use alacritty_terminal::term::TermMode;
 use eframe::egui::{
-    self, Color32, Context, CursorIcon, Event, ImeEvent, Key, Modifiers, MouseWheelUnit,
+    self, Context, CursorIcon, Event, ImeEvent, Key, Modifiers, MouseWheelUnit,
     PointerButton, Pos2, Rect, Ui, Vec2, ViewportBuilder, ViewportCommand,
 };
-use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
 use chrome::Action;
 use discord::{Discord, Presence};
@@ -51,35 +50,10 @@ fn main() -> eframe::Result {
             cc.egui_ctx.options_mut(|options| options.zoom_with_keyboard = false);
             let settings = Settings::load();
             theme::apply(&cc.egui_ctx, settings.theme);
-            blend_title_bar(cc);
+            theme::blend_title_bar(cc);
             Ok(Box::new(App { settings, ..App::default() }))
         }),
     )
-}
-
-/// Paints the system title bar in the terminal's own color, so the window is one surface.
-fn blend_title_bar(window: &impl HasWindowHandle) {
-    use windows_sys::Win32::Graphics::Dwm::{
-        DWMWA_BORDER_COLOR, DWMWA_CAPTION_COLOR, DWMWA_TEXT_COLOR, DWMWA_USE_IMMERSIVE_DARK_MODE,
-        DwmSetWindowAttribute,
-    };
-    let Ok(handle) = window.window_handle() else { return };
-    let RawWindowHandle::Win32(handle) = handle.as_raw() else { return };
-    let colors = theme::current();
-    let bgr = |c: Color32| u32::from_le_bytes([c.r(), c.g(), c.b(), 0]);
-    let attributes = [
-        (DWMWA_USE_IMMERSIVE_DARK_MODE, u32::from(!colors.light)),
-        (DWMWA_CAPTION_COLOR, bgr(colors.background)),
-        (DWMWA_BORDER_COLOR, bgr(colors.background)),
-        (DWMWA_TEXT_COLOR, bgr(colors.foreground)),
-    ];
-    for (attribute, value) in attributes {
-        // SAFETY: the window is alive and `value` is the 4 bytes each attribute expects.
-        // Windows 10 rejects the colors, which just leaves the default title bar.
-        unsafe {
-            DwmSetWindowAttribute(handle.hwnd.get() as _, attribute as u32, (&raw const value).cast(), 4)
-        };
-    }
 }
 
 #[derive(Default)]
@@ -229,7 +203,7 @@ impl App {
 
     fn apply_settings(&mut self, ctx: &Context, frame: &eframe::Frame) {
         theme::apply(ctx, self.settings.theme);
-        blend_title_bar(frame);
+        theme::blend_title_bar(frame);
         for tab in &self.tabs {
             tab.configure(&self.settings);
         }

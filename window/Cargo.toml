@@ -1,15 +1,15 @@
 [package]
 name = "neonshell-window"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 license = "MIT"
 
 [dependencies]
 alacritty_terminal = "0.26.0"
 eframe = { version = "0.38.1", default-features = false, features = ["clipboard", "default_fonts", "glow", "system_fonts"] }
+neonshell-ui = { path = "../ui" }
 portable-pty = "0.9.0"
-raw-window-handle = "0.6.2"
-windows-sys = { version = "0.61", features = ["Win32_Graphics_Dwm", "Win32_Foundation", "Win32_System_Console"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Console"] }
 
 [build-dependencies]
 winresource = "0.1.34"

@@ -2,8 +2,9 @@
 
 A small Windows shell written in Rust.
 
-Download the zip from [Releases](https://github.com/splure/Neonshell/releases), unpack it and open
-`neonshell-window.exe`. Or build it yourself:
+Download `neonshell-setup.exe` from [Releases](https://github.com/splure/Neonshell/releases). It installs
+to `C:\Program Files\Neonshell`, adds `neonshell` to PATH and the app to the Start menu; uninstall it
+from Windows' settings. The zip is the same without installing. Or build it yourself:
 
     cargo build --release --workspace
     target\release\neonshell-window    # in its own window
@@ -34,6 +35,8 @@ piping or redirecting `source`.
 - Ctrl+Plus, Ctrl+Minus and Ctrl+0 change the text size. Shift+PageUp and Shift+PageDown scroll.
 - Ctrl+, opens the settings, which are kept in `~/.neonshell_settings`.
 - "Show in Discord" can include the folder's name. The command you are running is never sent.
-- The themes, sizes and spacing are all in `window/src/theme.rs`.
+- The themes, sizes and spacing are all in `ui/src/lib.rs`.
+
+`setup/build.sh` builds the installer and the zip's contents into `dist`.
 
 Neonshell is under the MIT License (`LICENSE`). JetBrains Mono is bundled under the SIL Open Font License (`window/assets/OFL.txt`).
